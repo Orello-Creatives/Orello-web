@@ -28,10 +28,20 @@ export default function CreativePartnerHero() {
     const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
     const targetRotation = isMobile ? 4 : 10;
 
+    // Per-breakpoint resting state and grown size, kept as the literal values
+    // (with their units). Reading them back with gsap.getProperty() drops the
+    // unit ("88vw" -> 88), which GSAP then treats as px: on phones that shrank
+    // the video to an 88x50px box in the top-left corner.
+    // Phones grow the video to full width in its own 16:9 shape instead of
+    // full screen: a portrait phone screen would crop about two thirds of
+    // the landscape reel (logo included) under object-cover.
+    let videoBoxRestState = {};
+    let videoBoxFullSize = { width: "100vw", height: "100vh" };
+
     const mm = gsap.matchMedia();
 
     mm.add("(max-width: 767px)", () => {
-      gsap.set(videoBoxRef.current, {
+      videoBoxRestState = {
         top: "52%",
         left: "50%",
         right: "auto",
@@ -41,8 +51,9 @@ export default function CreativePartnerHero() {
         width: "88vw",
         height: "50vw",
         borderRadius: "0.5rem",
-        scale: 1,
-      });
+      };
+      videoBoxFullSize = { width: "100vw", height: "56.25vw" };
+      gsap.set(videoBoxRef.current, { ...videoBoxRestState, scale: 1 });
 
       gsap.from(videoBoxRef.current, {
         scale: 0.9,
@@ -54,7 +65,7 @@ export default function CreativePartnerHero() {
 
     /* ========== TABLET INITIAL STATE ========== */
     mm.add("(min-width: 768px) and (max-width: 1023px)", () => {
-      gsap.set(videoBoxRef.current, {
+      videoBoxRestState = {
         top: "26%",
         right: "14%",
         left: "auto",
@@ -64,13 +75,14 @@ export default function CreativePartnerHero() {
         width: "240px",
         height: "150px",
         borderRadius: "0.75rem",
-        scale: 1,
-      });
+      };
+      videoBoxFullSize = { width: "100vw", height: "100vh" };
+      gsap.set(videoBoxRef.current, { ...videoBoxRestState, scale: 1 });
     });
 
     /* ========== DESKTOP INITIAL STATE ========== */
     mm.add("(min-width: 1024px)", () => {
-      gsap.set(videoBoxRef.current, {
+      videoBoxRestState = {
         top: "21%",
         right: "24%",
         left: "auto",
@@ -80,8 +92,9 @@ export default function CreativePartnerHero() {
         width: "300px",
         height: "184px",
         borderRadius: "1rem",
-        scale: 1,
-      });
+      };
+      videoBoxFullSize = { width: "100vw", height: "100vh" };
+      gsap.set(videoBoxRef.current, { ...videoBoxRestState, scale: 1 });
     });
 
     gsap.set(".hero-container", {
@@ -175,18 +188,6 @@ export default function CreativePartnerHero() {
     // it look oversized, tilted and blocky ("pixellated") instead of
     // cleanly shrinking back down. An explicit fromTo start has nothing to
     // invalidate.
-    const videoBoxRestState = {
-      top: gsap.getProperty(videoBoxRef.current, "top"),
-      left: gsap.getProperty(videoBoxRef.current, "left"),
-      right: gsap.getProperty(videoBoxRef.current, "right"),
-      xPercent: gsap.getProperty(videoBoxRef.current, "xPercent"),
-      yPercent: gsap.getProperty(videoBoxRef.current, "yPercent"),
-      rotation: gsap.getProperty(videoBoxRef.current, "rotation"),
-      width: gsap.getProperty(videoBoxRef.current, "width"),
-      height: gsap.getProperty(videoBoxRef.current, "height"),
-      borderRadius: gsap.getProperty(videoBoxRef.current, "borderRadius"),
-    };
-
     gsap.timeline({
       scrollTrigger: {
         trigger: containerRef.current,
@@ -219,8 +220,8 @@ export default function CreativePartnerHero() {
       height: videoBoxRestState.height,
       borderRadius: videoBoxRestState.borderRadius,
     }, {
-      width: "100vw",
-      height: "100vh",
+      width: videoBoxFullSize.width,
+      height: videoBoxFullSize.height,
       borderRadius: "0px",
       ease: "power2.inOut",
       duration: 0.6,
